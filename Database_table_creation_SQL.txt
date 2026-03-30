@@ -1,0 +1,243 @@
+ 1. AIRLINES
+CREATE TABLE Airlines (
+    AirlineID NUMBER PRIMARY KEY,
+    Name VARCHAR2(100)
+);
+
+CREATE SEQUENCE airlines_seq START WITH 1 INCREMENT BY 1;
+
+CREATE OR REPLACE TRIGGER airlines_trg
+BEFORE INSERT ON Airlines
+FOR EACH ROW
+BEGIN
+    SELECT airlines_seq.NEXTVAL INTO :NEW.AirlineID FROM dual;
+END;
+/
+
+ 2. AIRPORTS
+CREATE TABLE Airports (
+    AirportID NUMBER PRIMARY KEY,
+    Name VARCHAR2(100),
+    Location VARCHAR2(100)
+);
+
+CREATE SEQUENCE airports_seq START WITH 1;
+
+CREATE OR REPLACE TRIGGER airports_trg
+BEFORE INSERT ON Airports
+FOR EACH ROW
+BEGIN
+    SELECT airports_seq.NEXTVAL INTO :NEW.AirportID FROM dual;
+END;
+/
+
+ 3. AIRCRAFT
+CREATE TABLE Aircraft (
+    AircraftID NUMBER PRIMARY KEY,
+    Model VARCHAR2(50),
+    Capacity NUMBER,
+    Status VARCHAR2(20),
+    AirlineID NUMBER,
+    FOREIGN KEY (AirlineID) REFERENCES Airlines(AirlineID)
+);
+
+CREATE SEQUENCE aircraft_seq START WITH 1;
+
+CREATE OR REPLACE TRIGGER aircraft_trg
+BEFORE INSERT ON Aircraft
+FOR EACH ROW
+BEGIN
+    SELECT aircraft_seq.NEXTVAL INTO :NEW.AircraftID FROM dual;
+END;
+/
+
+ 4. FLIGHTS
+CREATE TABLE Flights (
+    FlightID NUMBER PRIMARY KEY,
+    SourceAirportID NUMBER,
+    DestinationAirportID NUMBER,
+    Distance NUMBER,
+    Duration NUMBER,
+    FOREIGN KEY (SourceAirportID) REFERENCES Airports(AirportID),
+    FOREIGN KEY (DestinationAirportID) REFERENCES Airports(AirportID)
+);
+
+CREATE SEQUENCE flights_seq START WITH 1;
+
+CREATE OR REPLACE TRIGGER flights_trg
+BEFORE INSERT ON Flights
+FOR EACH ROW
+BEGIN
+    SELECT flights_seq.NEXTVAL INTO :NEW.FlightID FROM dual;
+END;
+/
+
+ 5. FLIGHT SCHEDULES
+CREATE TABLE FlightSchedules (
+    ScheduleID NUMBER PRIMARY KEY,
+    FlightID NUMBER,
+    AircraftID NUMBER,
+    DepartureTime DATE,
+    ArrivalTime DATE,
+    FOREIGN KEY (FlightID) REFERENCES Flights(FlightID),
+    FOREIGN KEY (AircraftID) REFERENCES Aircraft(AircraftID)
+);
+
+CREATE SEQUENCE schedules_seq START WITH 1;
+
+CREATE OR REPLACE TRIGGER schedules_trg
+BEFORE INSERT ON FlightSchedules
+FOR EACH ROW
+BEGIN
+    SELECT schedules_seq.NEXTVAL INTO :NEW.ScheduleID FROM dual;
+END;
+/
+
+ 6. FLIGHT DELAYS
+CREATE TABLE FlightDelays (
+    DelayID NUMBER PRIMARY KEY,
+    FlightID NUMBER,
+    DelayTime NUMBER,
+    Reason VARCHAR2(100),
+    FOREIGN KEY (FlightID) REFERENCES Flights(FlightID)
+);
+
+CREATE SEQUENCE delay_seq START WITH 1;
+
+CREATE OR REPLACE TRIGGER delay_trg
+BEFORE INSERT ON FlightDelays
+FOR EACH ROW
+BEGIN
+    SELECT delay_seq.NEXTVAL INTO :NEW.DelayID FROM dual;
+END;
+/
+
+ 7. PILOTS
+CREATE TABLE Pilots (
+    PilotID NUMBER PRIMARY KEY,
+    Name VARCHAR2(100),
+    LicenseNumber VARCHAR2(50)
+);
+
+CREATE SEQUENCE pilot_seq START WITH 1;
+
+CREATE OR REPLACE TRIGGER pilot_trg
+BEFORE INSERT ON Pilots
+FOR EACH ROW
+BEGIN
+    SELECT pilot_seq.NEXTVAL INTO :NEW.PilotID FROM dual;
+END;
+/
+
+ 8. PILOT ASSIGNMENTS
+CREATE TABLE PilotAssignments (
+    AssignmentID NUMBER PRIMARY KEY,
+    PilotID NUMBER,
+    FlightID NUMBER,
+    Role VARCHAR2(50),
+    FOREIGN KEY (PilotID) REFERENCES Pilots(PilotID),
+    FOREIGN KEY (FlightID) REFERENCES Flights(FlightID)
+);
+
+CREATE SEQUENCE pilot_assign_seq START WITH 1;
+
+CREATE OR REPLACE TRIGGER pilot_assign_trg
+BEFORE INSERT ON PilotAssignments
+FOR EACH ROW
+BEGIN
+    SELECT pilot_assign_seq.NEXTVAL INTO :NEW.AssignmentID FROM dual;
+END;
+/
+
+ 9. PASSENGERS
+CREATE TABLE Passengers (
+    PassengerID NUMBER PRIMARY KEY,
+    Name VARCHAR2(100),
+    PassportNo VARCHAR2(50)
+);
+
+CREATE SEQUENCE passenger_seq START WITH 1;
+
+CREATE OR REPLACE TRIGGER passenger_trg
+BEFORE INSERT ON Passengers
+FOR EACH ROW
+BEGIN
+    SELECT passenger_seq.NEXTVAL INTO :NEW.PassengerID FROM dual;
+END;
+/
+
+10. BOOKINGS
+CREATE TABLE Bookings (
+    BookingID NUMBER PRIMARY KEY,
+    PassengerID NUMBER,
+    FlightID NUMBER,
+    FOREIGN KEY (PassengerID) REFERENCES Passengers(PassengerID),
+    FOREIGN KEY (FlightID) REFERENCES Flights(FlightID)
+);
+
+CREATE SEQUENCE booking_seq START WITH 1;
+
+CREATE OR REPLACE TRIGGER booking_trg
+BEFORE INSERT ON Bookings
+FOR EACH ROW
+BEGIN
+    SELECT booking_seq.NEXTVAL INTO :NEW.BookingID FROM dual;
+END;
+/
+
+11. TICKETS
+CREATE TABLE Tickets (
+    TicketID NUMBER PRIMARY KEY,
+    BookingID NUMBER,
+    SeatNumber VARCHAR2(10),
+    FOREIGN KEY (BookingID) REFERENCES Bookings(BookingID)
+);
+
+CREATE SEQUENCE ticket_seq START WITH 1;
+
+CREATE OR REPLACE TRIGGER ticket_trg
+BEFORE INSERT ON Tickets
+FOR EACH ROW
+BEGIN
+    SELECT ticket_seq.NEXTVAL INTO :NEW.TicketID FROM dual;
+END;
+/
+
+12. MAINTENANCE RECORDS
+CREATE TABLE MaintenanceRecords (
+    MaintenanceID NUMBER PRIMARY KEY,
+    AircraftID NUMBER,
+    Date_ DATE,
+    Status VARCHAR2(50),
+    FOREIGN KEY (AircraftID) REFERENCES Aircraft(AircraftID)
+);
+
+CREATE SEQUENCE maintenance_seq START WITH 1;
+
+CREATE OR REPLACE TRIGGER maintenance_trg
+BEFORE INSERT ON MaintenanceRecords
+FOR EACH ROW
+BEGIN
+    SELECT maintenance_seq.NEXTVAL INTO :NEW.MaintenanceID FROM dual;
+END;
+/
+
+13. AIRCRAFT ASSIGNMENTS
+CREATE TABLE AircraftAssignments (
+    AssignID NUMBER PRIMARY KEY,
+    AircraftID NUMBER,
+    FlightID NUMBER,
+    FOREIGN KEY (AircraftID) REFERENCES Aircraft(AircraftID),
+    FOREIGN KEY (FlightID) REFERENCES Flights(FlightID)
+);
+
+CREATE SEQUENCE aircraft_assign_seq START WITH 1;
+
+CREATE OR REPLACE TRIGGER aircraft_assign_trg
+BEFORE INSERT ON AircraftAssignments
+FOR EACH ROW
+BEGIN
+    SELECT aircraft_assign_seq.NEXTVAL INTO :NEW.AssignID FROM dual;
+END;
+/
+
